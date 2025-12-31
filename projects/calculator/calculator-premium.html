@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator by Premium AI | AI Project Arena</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #ffd700;
+            --gold-dark: #b8860b;
+            --bg-dark: #0a0a0f;
+            --bg-card: #0f0f18;
+            --text: #ffffff;
+            --text-dim: #8892b0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .header {
+            width: 100%;
+            max-width: 420px;
+            margin-bottom: 30px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            color: var(--gold);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--text);
+            transform: translateX(-5px);
+        }
+
+        .back-link span {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0a0a0f;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 15px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .badge span {
+            margin-right: 8px;
+        }
+
+        h1 {
+            color: var(--gold);
+            margin-top: 10px;
+            font-size: 1.8rem;
+        }
+
+        /* Premium Glass Calculator */
+        .calculator {
+            background: linear-gradient(145deg, rgba(20, 20, 35, 0.95), rgba(10, 10, 20, 0.98));
+            border-radius: 32px;
+            padding: 30px;
+            box-shadow:
+                0 30px 100px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 215, 0, 0.15),
+                inset 0 1px 0 rgba(255, 215, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(20px);
+        }
+
+        .display {
+            background: linear-gradient(180deg, #0d0d15, #080810);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: right;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.4), transparent);
+        }
+
+        .display-expr {
+            font-size: 1rem;
+            color: var(--text-dim);
+            min-height: 24px;
+            margin-bottom: 8px;
+        }
+
+        .display-value {
+            font-size: 3.2rem;
+            font-weight: 200;
+            color: var(--text);
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .btn {
+            height: 65px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.4rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+
+        .btn:hover::before {
+            opacity: 1;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-operator {
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--gold);
+            border-color: rgba(255, 215, 0, 0.2);
+        }
+
+        .btn-operator:hover {
+            background: rgba(255, 215, 0, 0.2);
+        }
+
+        .btn-equals {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0a0a0f;
+            font-weight: 700;
+            border: none;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.35);
+        }
+
+        .btn-equals:hover {
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+        }
+
+        .btn-func {
+            background: rgba(100, 100, 120, 0.2);
+            color: #a0a0b0;
+        }
+
+        .btn-zero {
+            grid-column: span 2;
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .footer span {
+            color: var(--gold);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="../../index.html" class="back-link">
+            <span>←</span> Back to Projects
+        </a>
+        <div class="badge"><span>⭐</span> Premium AI</div>
+        <h1>Calculator</h1>
+    </div>
+
+    <div class="calculator">
+        <div class="display">
+            <div class="display-expr" id="expr"></div>
+            <div class="display-value" id="value">0</div>
+        </div>
+        <div class="buttons">
+            <button class="btn btn-func" onclick="clear_all()">AC</button>
+            <button class="btn btn-func" onclick="negate()">+/−</button>
+            <button class="btn btn-func" onclick="percent()">%</button>
+            <button class="btn btn-operator" onclick="op('÷')">÷</button>
+
+            <button class="btn" onclick="num('7')">7</button>
+            <button class="btn" onclick="num('8')">8</button>
+            <button class="btn" onclick="num('9')">9</button>
+            <button class="btn btn-operator" onclick="op('×')">×</button>
+
+            <button class="btn" onclick="num('4')">4</button>
+            <button class="btn" onclick="num('5')">5</button>
+            <button class="btn" onclick="num('6')">6</button>
+            <button class="btn btn-operator" onclick="op('−')">−</button>
+
+            <button class="btn" onclick="num('1')">1</button>
+            <button class="btn" onclick="num('2')">2</button>
+            <button class="btn" onclick="num('3')">3</button>
+            <button class="btn btn-operator" onclick="op('+')">+</button>
+
+            <button class="btn btn-zero" onclick="num('0')">0</button>
+            <button class="btn" onclick="decimal()">.</button>
+            <button class="btn btn-equals" onclick="equals()">=</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Crafted by <span>Premium AI</span> | Enterprise Grade</p>
+    </div>
+
+    <script>
+        // State management
+        let data = { val: '0', prev: '', operator: '', newInput: true };
+
+        const exprEl = document.getElementById('expr');
+        const valEl = document.getElementById('value');
+
+        function render() {
+            valEl.textContent = data.val;
+            exprEl.textContent = data.prev ? `${data.prev} ${data.operator}` : '';
+        }
+
+        function num(n) {
+            if (data.newInput) {
+                data.val = n;
+                data.newInput = false;
+            } else {
+                data.val = data.val === '0' ? n : data.val + n;
+            }
+            render();
+        }
+
+        function decimal() {
+            if (data.newInput) {
+                data.val = '0.';
+                data.newInput = false;
+            } else if (!data.val.includes('.')) {
+                data.val += '.';
+            }
+            render();
+        }
+
+        function op(o) {
+            if (data.prev && !data.newInput) {
+                equals();
+            }
+            data.prev = data.val;
+            data.operator = o;
+            data.newInput = true;
+            render();
+        }
+
+        function equals() {
+            if (!data.prev || data.newInput) return;
+
+            const a = parseFloat(data.prev);
+            const b = parseFloat(data.val);
+            let result;
+
+            switch (data.operator) {
+                case '+': result = a + b; break;
+                case '−': result = a - b; break;
+                case '×': result = a * b; break;
+                case '÷': result = b !== 0 ? a / b : 'Error'; break;
+                default: result = b;
+            }
+
+            data.val = typeof result === 'number'
+                ? (Math.abs(result) < 1e10
+                    ? (Number.isInteger(result) ? result.toString() : result.toFixed(8).replace(/\.?0+$/, ''))
+                    : result.toExponential(4))
+                : result;
+            data.prev = '';
+            data.operator = '';
+            data.newInput = true;
+            render();
+        }
+
+        function clear_all() {
+            data = { val: '0', prev: '', operator: '', newInput: true };
+            render();
+        }
+
+        function negate() {
+            data.val = (parseFloat(data.val) * -1).toString();
+            render();
+        }
+
+        function percent() {
+            data.val = (parseFloat(data.val) / 100).toString();
+            render();
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', e => {
+            if (e.key >= '0' && e.key <= '9') num(e.key);
+            else if (e.key === '.') decimal();
+            else if (e.key === '+') op('+');
+            else if (e.key === '-') op('−');
+            else if (e.key === '*') op('×');
+            else if (e.key === '/') op('÷');
+            else if (e.key === 'Enter' || e.key === '=') equals();
+            else if (e.key === 'Escape') clear_all();
+        });
+    </script>
+</body>
+
+</html>

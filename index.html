@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Compare AI-generated projects across different AI models. Explore calculators, chat apps, and more built by GPT, Neural, and other AI systems.">
+    <title>AI Project Arena | Compare AI-Generated Projects</title>
+
+    <style>
+        /* ============================================
+           CSS RESET & BASE STYLES
+        ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Cyberpunk color palette */
+            --neon-cyan: #00f5ff;
+            --neon-magenta: #ff00ff;
+            --neon-purple: #bd00ff;
+            --neon-green: #39ff14;
+            --neon-yellow: #fff000;
+            --dark-bg: #0a0a0f;
+            --darker-bg: #050508;
+            --card-bg: rgba(15, 15, 25, 0.9);
+            --card-border: rgba(0, 245, 255, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: #8892b0;
+            --glow-cyan: 0 0 20px rgba(0, 245, 255, 0.5);
+            --glow-magenta: 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ============================================
+           ANIMATED BACKGROUND
+        ============================================ */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow-1 {
+            top: -200px;
+            left: -200px;
+            background: var(--neon-cyan);
+            animation: float1 15s ease-in-out infinite;
+        }
+
+        .bg-glow-2 {
+            bottom: -200px;
+            right: -200px;
+            background: var(--neon-magenta);
+            animation: float2 18s ease-in-out infinite;
+        }
+
+        @keyframes float1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(100px, 100px);
+            }
+        }
+
+        @keyframes float2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(-100px, -100px);
+            }
+        }
+
+        /* ============================================
+           HEADER STYLES
+        ============================================ */
+        header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 60px 20px 40px;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: var(--glow-cyan);
+            animation: glow-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes glow-pulse {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 0 20px rgba(0, 245, 255, 0.5));
+            }
+
+            50% {
+                filter: drop-shadow(0 0 40px rgba(255, 0, 255, 0.7));
+            }
+        }
+
+        .tagline {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* ============================================
+           PROJECTS GRID CONTAINER
+        ============================================ */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--neon-cyan);
+            margin-bottom: 30px;
+            padding-left: 15px;
+            border-left: 4px solid var(--neon-cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* ============================================
+           PROJECT CARD STYLES
+        ============================================ */
+        .project-card {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 25px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg,
+                    rgba(0, 245, 255, 0.1) 0%,
+                    transparent 50%,
+                    rgba(255, 0, 255, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .project-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg,
+                    transparent 40%,
+                    rgba(0, 245, 255, 0.1) 50%,
+                    transparent 60%);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--neon-cyan);
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(0, 245, 255, 0.2),
+                inset 0 0 30px rgba(0, 245, 255, 0.05);
+        }
+
+        .project-card:hover::before {
+            opacity: 1;
+        }
+
+        .project-card:hover::after {
+            transform: translateX(100%);
+        }
+
+        .card-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 10px currentColor);
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-tag {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            background: rgba(0, 245, 255, 0.1);
+            border-radius: 20px;
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-ai-count {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            color: var(--dark-bg);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 12px;
+        }
+
+        /* ============================================
+           MODAL STYLES
+        ============================================ */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: linear-gradient(145deg, #12121a, #0a0a10);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow: hidden;
+            transform: scale(0.8) translateY(50px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow:
+                0 25px 80px rgba(0, 0, 0, 0.5),
+                0 0 50px rgba(0, 245, 255, 0.1);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid rgba(0, 245, 255, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(90deg, rgba(0, 245, 255, 0.05), transparent);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+        }
+
+        .modal-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--card-border);
+            background: transparent;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            border-color: var(--neon-magenta);
+            color: var(--neon-magenta);
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.3);
+        }
+
+        .modal-body {
+            padding: 25px 30px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        /* Custom scrollbar */
+        .modal-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .modal-body::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 3px;
+        }
+
+        /* ============================================
+           AI ITEM STYLES
+        ============================================ */
+        .ai-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            background: rgba(0, 245, 255, 0.03);
+            border: 1px solid rgba(0, 245, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .ai-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .ai-item:hover {
+            background: rgba(0, 245, 255, 0.1);
+            border-color: var(--neon-cyan);
+            transform: translateX(10px);
+            box-shadow:
+                0 5px 20px rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(0, 245, 255, 0.1);
+        }
+
+        .ai-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 18px;
+            flex-shrink: 0;
+        }
+
+        .ai-icon.gpt {
+            background: linear-gradient(135deg, #10a37f, #1a7f64);
+            box-shadow: 0 0 15px rgba(16, 163, 127, 0.4);
+        }
+
+        .ai-icon.neural {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .ai-icon.premium {
+            background: linear-gradient(135deg, #ffd700, #ffb700);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .ai-icon.cloud {
+            background: linear-gradient(135deg, #4a90d9, #357abd);
+            box-shadow: 0 0 15px rgba(74, 144, 217, 0.4);
+        }
+
+        .ai-icon.fast {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            box-shadow: 0 0 15px rgba(155, 89, 182, 0.4);
+        }
+
+        .ai-info {
+            flex: 1;
+        }
+
+        .ai-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .ai-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .ai-arrow {
+            font-size: 1.3rem;
+            color: var(--neon-cyan);
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .ai-item:hover .ai-arrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* ============================================
+           FOOTER STYLES
+        ============================================ */
+        footer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 30px;
+            border-top: 1px solid rgba(0, 245, 255, 0.1);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        footer span {
+            color: var(--neon-cyan);
+        }
+
+        /* ============================================
+           RESPONSIVE STYLES
+        ============================================ */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2rem;
+            }
+
+            .tagline {
+                font-size: 0.9rem;
+            }
+
+            .projects-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 15px;
+            }
+
+            .project-card {
+                padding: 20px;
+            }
+
+            .card-icon {
+                font-size: 3rem;
+            }
+
+            .card-title {
+                font-size: 1.2rem;
+            }
+
+            .modal {
+                width: 95%;
+                max-height: 90vh;
+            }
+
+            .modal-header {
+                padding: 20px;
+            }
+
+            .modal-body {
+                padding: 20px;
+            }
+
+            .ai-item {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 40px 15px 30px;
+            }
+
+            .logo {
+                font-size: 1.6rem;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .project-card {
+                aspect-ratio: 4 / 3;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background Effects -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <!-- Header -->
+    <header>
+        <h1 class="logo">AI PROJECT ARENA</h1>
+        <p class="tagline">Compare AI-Generated Projects Side by Side</p>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <h2 class="section-title">Explore Projects</h2>
+
+        <div class="projects-grid" id="projectsGrid">
+            <!-- Project cards will be dynamically inserted here -->
+        </div>
+    </main>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="modalTitle">Project Name</h3>
+                    <p class="modal-subtitle" id="modalSubtitle">Select an AI model to view</p>
+                </div>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- AI items will be dynamically inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Built with <span>MQ37</span> for AI Enthusiasts | AI Project Arena © 2025x2026</p>
+    </footer>
+
+    <script>
+        /* ============================================
+           PROJECT DATA CONFIGURATION
+           Each project has its folder and AI models
+        ============================================ */
+        const projectsData = [
+            {
+                id: 'calculator',
+                title: 'Calculator',
+                tag: 'Math & Utility',
+                icon: '🔢',
+                folder: 'projects/calculator',
+                aiModels: [
+                    {
+                        name: 'GPT-4 Vision',
+                        desc: 'Advanced reasoning with visual UI design',
+                        icon: '🤖',
+                        iconClass: 'gpt',
+                        file: 'calculator-gpt.html'
+                    },
+                    {
+                        name: 'Neural Pro',
+                        desc: 'Deep learning optimized calculations',
+                        icon: '🧠',
+                        iconClass: 'neural',
+                        file: 'calculator-neural.html'
+                    },
+                    {
+                        name: 'Premium AI',
+                        desc: 'Enterprise-grade implementation',
+                        icon: '⭐',
+                        iconClass: 'premium',
+                        file: 'calculator-premium.html'
+                    }
+                ]
+            },
+            {
+                id: 'chatapp',
+                title: 'Chat Application',
+                tag: 'Communication',
+                icon: '💬',
+                folder: 'projects/chatapp',
+                aiModels: [
+                    {
+                        name: 'GPT-4 Turbo',
+                        desc: 'Context-aware chat interface',
+                        icon: '🤖',
+                        iconClass: 'gpt',
+                        file: 'chatapp-gpt.html'
+                    },
+                    {
+                        name: 'Cloud AI',
+                        desc: 'Scalable cloud-native design',
+                        icon: '☁️',
+                        iconClass: 'cloud',
+                        file: 'chatapp-cloud.html'
+                    }
+                ]
+            },
+            {
+                id: 'todolist',
+                title: 'Todo List',
+                tag: 'Productivity',
+                icon: '✅',
+                folder: 'projects/todolist',
+                aiModels: [
+                    {
+                        name: 'GPT-4',
+                        desc: 'Intelligent task management',
+                        icon: '🤖',
+                        iconClass: 'gpt',
+                        file: 'todolist-gpt.html'
+                    },
+                    {
+                        name: 'Fast AI',
+                        desc: 'Lightning-fast performance',
+                        icon: '⚡',
+                        iconClass: 'fast',
+                        file: 'todolist-fast.html'
+                    },
+                    {
+                        name: 'Neural Net',
+                        desc: 'Smart priority suggestions',
+                        icon: '🧠',
+                        iconClass: 'neural',
+                        file: 'todolist-neural.html'
+
+                    }
+                ]
+            },
+            {
+                id: 'phone',
+                title: 'Phone',
+                tag: 'Productivity',
+                icon: '✅',
+                folder: 'projects/phone',
+                aiModels: [
+                    {
+                        name: 'GPT-4',
+                        desc: 'Intelligent task management',
+                        icon: '🤖',
+                        iconClass: 'gpt',
+                        file: 'phone-gpt.html'
+                    },
+                    {
+                        name: 'Fast AI',
+                        desc: 'Lightning-fast performance',
+                        icon: '⚡',
+                        iconClass: 'fast',
+                        file: 'phone-fast.html'
+                    },
+                    {
+                        name: 'Neural Net',
+                        desc: 'Smart priority suggestions',
+                        icon: '🧠',
+                        iconClass: 'neural',
+                        file: 'phone-neural.html'
+                    }
+                ]
+            }
+        ];
+
+        /* ============================================
+           DOM ELEMENTS
+        ============================================ */
+        const projectsGrid = document.getElementById('projectsGrid');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalSubtitle = document.getElementById('modalSubtitle');
+        const modalBody = document.getElementById('modalBody');
+        const modalClose = document.getElementById('modalClose');
+
+        /* ============================================
+           RENDER PROJECT CARDS
+        ============================================ */
+        function renderProjects() {
+            projectsGrid.innerHTML = '';
+
+            projectsData.forEach(project => {
+                const card = document.createElement('div');
+                card.className = 'project-card';
+                card.dataset.projectId = project.id;
+
+                card.innerHTML = `
+                    <span class="card-ai-count">${project.aiModels.length} AI Models</span>
+                    <span class="card-icon">${project.icon}</span>
+                    <h3 class="card-title">${project.title}</h3>
+                    <span class="card-tag">${project.tag}</span>
+                `;
+
+                // Add click handler to open modal
+                card.addEventListener('click', () => openModal(project));
+
+                projectsGrid.appendChild(card);
+            });
+        }
+
+        /* ============================================
+           MODAL FUNCTIONS
+        ============================================ */
+        function openModal(project) {
+            modalTitle.textContent = project.title;
+            modalSubtitle.textContent = `Select an AI model to view the ${project.title.toLowerCase()}`;
+
+            // Clear and populate AI items
+            modalBody.innerHTML = '';
+
+            project.aiModels.forEach(ai => {
+                const aiItem = document.createElement('a');
+                aiItem.className = 'ai-item';
+                aiItem.href = `${project.folder}/${ai.file}`;
+
+                // Handle external URLs if provided
+                if (ai.url) {
+                    aiItem.href = ai.url;
+                    aiItem.target = '_blank';
+                    aiItem.rel = 'noopener noreferrer';
+                }
+
+                aiItem.innerHTML = `
+                    <div class="ai-icon ${ai.iconClass}">${ai.icon}</div>
+                    <div class="ai-info">
+                        <h4 class="ai-name">${ai.name}</h4>
+                        <p class="ai-desc">${ai.desc}</p>
+                    </div>
+                    <span class="ai-arrow">→</span>
+                `;
+
+                modalBody.appendChild(aiItem);
+            });
+
+            // Show modal with animation
+            modalOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        /* ============================================
+           EVENT LISTENERS
+        ============================================ */
+        // Close modal on X button click
+        modalClose.addEventListener('click', closeModal);
+
+        // Close modal on overlay click (outside modal)
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                closeModal();
+            }
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        /* ============================================
+           INITIALIZE APPLICATION
+        ============================================ */
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProjects();
+        });
+    </script>
+</body>
+
+</html>

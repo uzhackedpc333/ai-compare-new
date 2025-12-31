@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List by GPT-4 | AI Project Arena</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #10a37f;
+            --primary-dark: #0d8a6a;
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --text: #ffffff;
+            --text-dim: #8892b0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--text);
+            transform: translateX(-5px);
+        }
+
+        .back-link span {
+            margin-right: 8px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 15px;
+            box-shadow: 0 0 15px rgba(16, 163, 127, 0.3);
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-top: 10px;
+            font-size: 2rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .stat {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        .stat strong {
+            color: var(--primary);
+        }
+
+        /* Input Area */
+        .input-area {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 15px 20px;
+            background: var(--bg-card);
+            border: 1px solid rgba(16, 163, 127, 0.2);
+            border-radius: 14px;
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(16, 163, 127, 0.15);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-dim);
+        }
+
+        .add-btn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(16, 163, 127, 0.4);
+        }
+
+        /* Todo List */
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 20px;
+            background: var(--bg-card);
+            border: 1px solid rgba(16, 163, 127, 0.1);
+            border-radius: 14px;
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .todo-item:hover {
+            border-color: rgba(16, 163, 127, 0.3);
+            transform: translateX(5px);
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: var(--text-dim);
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid rgba(16, 163, 127, 0.5);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .checkbox:hover {
+            border-color: var(--primary);
+        }
+
+        .checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 1rem;
+        }
+
+        .delete-btn {
+            padding: 8px 12px;
+            background: rgba(255, 100, 100, 0.1);
+            border: 1px solid rgba(255, 100, 100, 0.3);
+            border-radius: 8px;
+            color: #ff6464;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        .todo-item:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 100, 100, 0.2);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <a href="../../index.html" class="back-link">
+                <span>←</span> Back to Projects
+            </a>
+            <div class="badge">🤖 GPT-4</div>
+            <h1>Todo List</h1>
+            <div class="stats">
+                <div class="stat"><strong id="totalCount">0</strong> Total</div>
+                <div class="stat"><strong id="completedCount">0</strong> Completed</div>
+                <div class="stat"><strong id="pendingCount">0</strong> Pending</div>
+            </div>
+        </header>
+
+        <div class="input-area">
+            <input type="text" class="input-field" id="todoInput" placeholder="What needs to be done?"
+                autocomplete="off">
+            <button class="add-btn" id="addBtn">Add Task</button>
+        </div>
+
+        <div class="todo-list" id="todoList">
+            <div class="empty-state" id="emptyState">
+                <div class="icon">📝</div>
+                <p>No tasks yet. Add one above!</p>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>Powered by GPT-4 | Intelligent Task Management</p>
+        </footer>
+    </div>
+
+    <script>
+        const todoInput = document.getElementById('todoInput');
+        const addBtn = document.getElementById('addBtn');
+        const todoList = document.getElementById('todoList');
+        const emptyState = document.getElementById('emptyState');
+        const totalCount = document.getElementById('totalCount');
+        const completedCount = document.getElementById('completedCount');
+        const pendingCount = document.getElementById('pendingCount');
+
+        let todos = [];
+
+        function updateStats() {
+            totalCount.textContent = todos.length;
+            completedCount.textContent = todos.filter(t => t.completed).length;
+            pendingCount.textContent = todos.filter(t => !t.completed).length;
+            emptyState.style.display = todos.length === 0 ? 'block' : 'none';
+        }
+
+        function renderTodos() {
+            const items = todoList.querySelectorAll('.todo-item');
+            items.forEach(item => item.remove());
+
+            todos.forEach((todo, index) => {
+                const item = document.createElement('div');
+                item.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                item.innerHTML = `
+                    <div class="checkbox ${todo.completed ? 'checked' : ''}" data-index="${index}"></div>
+                    <span class="todo-text">${todo.text}</span>
+                    <button class="delete-btn" data-index="${index}">✕</button>
+                `;
+                todoList.insertBefore(item, emptyState);
+            });
+
+            updateStats();
+        }
+
+        function addTodo() {
+            const text = todoInput.value.trim();
+            if (!text) return;
+
+            todos.unshift({ text, completed: false });
+            todoInput.value = '';
+            renderTodos();
+        }
+
+        addBtn.addEventListener('click', addTodo);
+        todoInput.addEventListener('keypress', e => {
+            if (e.key === 'Enter') addTodo();
+        });
+
+        todoList.addEventListener('click', e => {
+            const index = e.target.dataset.index;
+            if (index === undefined) return;
+
+            if (e.target.classList.contains('checkbox')) {
+                todos[index].completed = !todos[index].completed;
+                renderTodos();
+            } else if (e.target.classList.contains('delete-btn')) {
+                todos.splice(index, 1);
+                renderTodos();
+            }
+        });
+
+        // Add some sample todos
+        todos = [
+            { text: 'Review AI project comparisons', completed: false },
+            { text: 'Test calculator implementations', completed: true },
+            { text: 'Explore chat app features', completed: false }
+        ];
+        renderTodos();
+
+        todoInput.focus();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator by GPT-4 Vision | AI Project Arena</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #10a37f;
+            --primary-dark: #0d8a6a;
+            --bg-dark: #0a0a0f;
+            --bg-card: #1a1a2e;
+            --text: #ffffff;
+            --text-dim: #8892b0;
+            --glow: 0 0 20px rgba(16, 163, 127, 0.5);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        /* Header with back link */
+        .header {
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 30px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--text);
+            transform: translateX(-5px);
+        }
+
+        .back-link span {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 15px;
+            box-shadow: var(--glow);
+        }
+
+        .badge span {
+            margin-right: 8px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-top: 10px;
+            font-size: 1.8rem;
+        }
+
+        /* Calculator */
+        .calculator {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow:
+                0 25px 80px rgba(0, 0, 0, 0.5),
+                0 0 40px rgba(16, 163, 127, 0.1);
+            border: 1px solid rgba(16, 163, 127, 0.2);
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .display {
+            background: #0d0d15;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            border: 1px solid rgba(16, 163, 127, 0.15);
+        }
+
+        .display-expression {
+            font-size: 1rem;
+            color: var(--text-dim);
+            min-height: 24px;
+            margin-bottom: 5px;
+        }
+
+        .display-result {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--text);
+            word-break: break-all;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .btn {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #252538;
+            color: var(--text);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-operator {
+            background: rgba(16, 163, 127, 0.2);
+            color: var(--primary);
+        }
+
+        .btn-operator:hover {
+            background: rgba(16, 163, 127, 0.35);
+        }
+
+        .btn-equals {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: var(--glow);
+        }
+
+        .btn-equals:hover {
+            box-shadow: 0 0 30px rgba(16, 163, 127, 0.6);
+        }
+
+        .btn-clear {
+            background: rgba(255, 100, 100, 0.2);
+            color: #ff6464;
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 100, 100, 0.35);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="../../index.html" class="back-link">
+            <span>←</span> Back to Projects
+        </a>
+        <div class="badge"><span>🤖</span> GPT-4 Vision</div>
+        <h1>Calculator</h1>
+    </div>
+
+    <div class="calculator">
+        <div class="display">
+            <div class="display-expression" id="expression"></div>
+            <div class="display-result" id="result">0</div>
+        </div>
+        <div class="buttons">
+            <button class="btn btn-clear" onclick="clearAll()">C</button>
+            <button class="btn btn-operator" onclick="appendValue('(')">(</button>
+            <button class="btn btn-operator" onclick="appendValue(')')">)</button>
+            <button class="btn btn-operator" onclick="appendValue('÷')">÷</button>
+
+            <button class="btn" onclick="appendValue('7')">7</button>
+            <button class="btn" onclick="appendValue('8')">8</button>
+            <button class="btn" onclick="appendValue('9')">9</button>
+            <button class="btn btn-operator" onclick="appendValue('×')">×</button>
+
+            <button class="btn" onclick="appendValue('4')">4</button>
+            <button class="btn" onclick="appendValue('5')">5</button>
+            <button class="btn" onclick="appendValue('6')">6</button>
+            <button class="btn btn-operator" onclick="appendValue('-')">−</button>
+
+            <button class="btn" onclick="appendValue('1')">1</button>
+            <button class="btn" onclick="appendValue('2')">2</button>
+            <button class="btn" onclick="appendValue('3')">3</button>
+            <button class="btn btn-operator" onclick="appendValue('+')">+</button>
+
+            <button class="btn" onclick="appendValue('0')">0</button>
+            <button class="btn" onclick="appendValue('.')">.</button>
+            <button class="btn btn-operator" onclick="backspace()">⌫</button>
+            <button class="btn btn-equals" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Generated by GPT-4 Vision | AI Project Arena</p>
+    </div>
+
+    <script>
+        let expression = '';
+        const expressionEl = document.getElementById('expression');
+        const resultEl = document.getElementById('result');
+
+        function appendValue(val) {
+            expression += val;
+            expressionEl.textContent = expression;
+        }
+
+        function clearAll() {
+            expression = '';
+            expressionEl.textContent = '';
+            resultEl.textContent = '0';
+        }
+
+        function backspace() {
+            expression = expression.slice(0, -1);
+            expressionEl.textContent = expression;
+        }
+
+        function calculate() {
+            try {
+                // Replace display operators with JS operators
+                let evalExpr = expression
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/−/g, '-');
+
+                let result = eval(evalExpr);
+
+                // Format result
+                if (result === Infinity || result === -Infinity) {
+                    resultEl.textContent = 'Error';
+                } else if (isNaN(result)) {
+                    resultEl.textContent = 'Error';
+                } else {
+                    resultEl.textContent = Number.isInteger(result) ? result : result.toFixed(8).replace(/\.?0+$/, '');
+                }
+            } catch (e) {
+                resultEl.textContent = 'Error';
+            }
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') appendValue(e.key);
+            else if (e.key === '+') appendValue('+');
+            else if (e.key === '-') appendValue('-');
+            else if (e.key === '*') appendValue('×');
+            else if (e.key === '/') appendValue('÷');
+            else if (e.key === '.') appendValue('.');
+            else if (e.key === '(' || e.key === ')') appendValue(e.key);
+            else if (e.key === 'Enter') calculate();
+            else if (e.key === 'Backspace') backspace();
+            else if (e.key === 'Escape') clearAll();
+        });
+    </script>
+</body>
+
+</html>
